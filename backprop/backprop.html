@@ -1,0 +1,1215 @@
+---
+title: Backpropagation
+permalink: backprop/
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neural Networks and Backpropagation | Lecture Materials</title>
+    <meta
+      name="description"
+      content="Lecture materials for Neural Networks and Backpropagation: abstract, overview, slides, worked examples, quiz, executive summary, and additional learning resources."
+    />
+    <link rel="icon" href="static/assets/img/favicon.ico" />
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav
+      class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top"
+    >
+      <div class="container">
+        <a class="navbar-brand fw-bold text-primary" href="#">Backprop</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#abstract">Abstract</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#overview">Overview</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#examples">Examples</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#slides">Slides</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#questions">Questions</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#blog">Blog</a></li>
+            <li class="nav-item"><a class="nav-link" href="#quiz">Quiz</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="#materials">Materials</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero-section py-5">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <div class="hero-card p-4 p-md-5">
+              <span class="badge bg-light text-primary mb-3 px-3 py-2"
+                >Deep Learning Lecture Materials</span
+              >
+              <h1 class="display-5 fw-bold mb-3">
+                Neural Networks and Backpropagation
+              </h1>
+              <p class="lead mb-4">
+                Learn how stacking linear layers with non-linear activation
+                functions gives neural networks their representational power,
+                and how backpropagation, the recursive application of the chain
+                rule on a computational graph, computes the gradients we need to
+                train them.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="#quiz" class="btn btn-primary btn-lg">Take the Quiz</a>
+                <a
+                  href="https://adam-dziedzic.com/static/assets/slides/Backpropagation.pdf"
+                  target="_blank"
+                  class="btn btn-outline-light btn-lg"
+                  >Lecture Slides</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="info-card h-100 p-4">
+              <h5 class="fw-bold mb-3">Learning Goals</h5>
+              <ul class="mb-0">
+                <li>
+                  Contrast numerical and analytic gradients and know when to use
+                  each
+                </li>
+                <li>
+                  Explain why neural networks need non-linear activation
+                  functions
+                </li>
+                <li>
+                  Represent a function as a computational graph and run
+                  backpropagation on it by hand
+                </li>
+                <li>
+                  Recognize the gradient-flow patterns of add, mul, copy, and
+                  max gates
+                </li>
+                <li>
+                  Implement backprop with a modular forward() / backward() API
+                  and extend it to vectors and matrices
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Abstract -->
+    <section id="abstract" class="section-padding">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Lecture Abstract</h2>
+          <p class="text-muted mb-0">
+            A concise summary of the lecture topic and its core ideas.
+          </p>
+        </div>
+
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <p>
+              We train machine learning models by minimizing a loss function
+              with <strong>gradient descent</strong>. Gradients can be estimated
+              numerically, by nudging every parameter and observing the change
+              in the loss, but this is slow and approximate. In practice we
+              derive the <strong>analytic gradient</strong> and use the
+              numerical gradient only as a check (a <em>gradient check</em>).
+            </p>
+            <p>
+              The lecture then moves from linear classifiers to
+              <strong>neural networks</strong> (fully-connected networks or
+              multi-layer perceptrons), for example
+              <code>f = W<sub>2</sub> max(0, W<sub>1</sub>x)</code>. The
+              non-linear <strong>activation function</strong> is essential:
+              without it, a deep network collapses back into a single linear
+              classifier.
+            </p>
+            <p class="mb-0">
+              Deriving gradients of such models by hand on paper is tedious,
+              error-prone, and must be redone whenever the model or loss
+              changes. The solution is <strong>backpropagation</strong>: express
+              the computation as a <strong>computational graph</strong> and
+              recursively apply the <strong>chain rule</strong>, multiplying the
+              <em>upstream gradient</em> by each node's
+              <em>local gradient</em>. We work through scalar examples, identify
+              patterns in gradient flow, see how frameworks such as PyTorch
+              implement nodes with a <code>forward()</code> /
+              <code>backward()</code> API, and finally generalize backprop to
+              vectors, matrices, and tensors using Jacobians, without ever
+              forming them explicitly.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section id="overview" class="section-padding bg-light">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Lecture Overview</h2>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Plan of the Lecture</h4>
+                <ol class="mb-4">
+                  <li>
+                    Recap: datasets, score functions, loss functions (Softmax,
+                    SVM), and regularization
+                  </li>
+                  <li>
+                    Optimization: gradient descent, SGD with minibatches,
+                    numerical vs. analytic gradients, optimizers, and
+                    learning-rate schedules
+                  </li>
+                  <li>
+                    Neural networks: from linear classifiers to 2- and 3-layer
+                    networks, activation functions, and architectures
+                  </li>
+                  <li>
+                    Computational graphs and backpropagation on scalar examples
+                  </li>
+                  <li>
+                    Patterns in gradient flow and modular forward / backward
+                    implementations (PyTorch)
+                  </li>
+                  <li>Backprop with vectors, matrices, and tensors</li>
+                </ol>
+
+                <h5 class="fw-bold mb-3">Patterns in Gradient Flow</h5>
+                <ul class="mb-0">
+                  <li>
+                    <strong>add gate</strong>: gradient distributor (passes the
+                    upstream gradient unchanged to all inputs)
+                  </li>
+                  <li>
+                    <strong>mul gate</strong>: "swap multiplier" (each input
+                    gets the upstream gradient times the <em>other</em> input)
+                  </li>
+                  <li>
+                    <strong>copy gate</strong>: gradient adder (gradients from
+                    all branches are summed)
+                  </li>
+                  <li>
+                    <strong>max gate</strong>: gradient router (the full
+                    gradient goes to the larger input, zero to the others)
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Important Ideas</h4>
+                <ul>
+                  <li>
+                    Numerical gradient: approximate, slow, easy to write.
+                    Analytic gradient: exact, fast, error-prone
+                  </li>
+                  <li>
+                    Neural networks are stacks of linear functions and
+                    non-linear activations; ReLU is a good default
+                  </li>
+                  <li>
+                    Do not use the size of a network as a regularizer; use
+                    stronger regularization instead
+                  </li>
+                  <li>
+                    Backpropagation = recursive application of the chain rule
+                    along a computational graph
+                  </li>
+                  <li>
+                    The gradient of the loss w.r.t. a variable always has the
+                    same shape as that variable
+                  </li>
+                  <li>
+                    Jacobians are huge (e.g., ~256 GB for one matrix multiply
+                    with N=64, D=M=4096); work with them implicitly
+                  </li>
+                </ul>
+
+                <h5 class="fw-bold mt-4 mb-3">Key Equations</h5>
+                <div class="equation-box mb-2">
+                  W ← W − α ∇<sub>W</sub>L (gradient descent update)
+                </div>
+                <div class="equation-box mb-2">
+                  f = W<sub>2</sub> max(0, W<sub>1</sub>x) (2-layer neural
+                  network)
+                </div>
+                <div class="equation-box mb-2">
+                  ∂L/∂x = ∂L/∂z · ∂z/∂x (downstream = upstream × local
+                  gradient)
+                </div>
+                <div class="equation-box mb-2">
+                  dσ(x)/dx = (1 − σ(x)) σ(x) (sigmoid local gradient)
+                </div>
+                <div class="equation-box">
+                  y = xW ⇒ ∂L/∂x = (∂L/∂y) W<sup>T</sup>, ∂L/∂W =
+                  x<sup>T</sup>(∂L/∂y) (matrix multiply)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Worked Examples -->
+    <section id="examples" class="section-padding">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Worked Examples from the Lecture</h2>
+          <p class="text-muted mb-0">
+            Try them on paper first, then compare with the solutions below.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">
+                  Example 1: f(x, y, z) = (x + y) · z
+                </h4>
+                <p>
+                  Inputs: <code>x = -2</code>, <code>y = 5</code>,
+                  <code>z = -4</code>. Introduce the intermediate node
+                  <code>q = x + y</code>, so <code>f = q · z</code>.
+                </p>
+                <h6 class="fw-bold">Forward pass</h6>
+                <div class="equation-box mb-2">q = x + y = 3</div>
+                <div class="equation-box mb-3">f = q · z = −12</div>
+                <h6 class="fw-bold">Backward pass</h6>
+                <div class="equation-box mb-2">∂f/∂f = 1</div>
+                <div class="equation-box mb-2">
+                  ∂f/∂z = q = 3 &nbsp;&nbsp; ∂f/∂q = z = −4
+                </div>
+                <div class="equation-box mb-3">
+                  ∂f/∂x = ∂f/∂q · ∂q/∂x = −4 · 1 = −4 &nbsp;&nbsp; ∂f/∂y = −4
+                </div>
+                <p class="mb-0">
+                  The add gate distributes the gradient (−4) to both
+                  <code>x</code> and <code>y</code>; the mul gate swaps its
+                  inputs (<code>∂f/∂z = q</code>, <code>∂f/∂q = z</code>).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Example 2: A Sigmoid Neuron</h4>
+                <p>
+                  <code
+                    >f(w, x) = 1 / (1 + e<sup
+                      >−(w<sub>0</sub>x<sub>0</sub> + w<sub>1</sub>x<sub
+                        >1</sub
+                      >
+                      + w<sub>2</sub>)</sup
+                    >)</code
+                  >
+                  with <code>w<sub>0</sub> = 2</code>,
+                  <code>x<sub>0</sub> = −1</code>,
+                  <code>w<sub>1</sub> = −3</code>,
+                  <code>x<sub>1</sub> = −2</code>,
+                  <code>w<sub>2</sub> = −3</code>.
+                </p>
+                <h6 class="fw-bold">Forward pass</h6>
+                <div class="equation-box mb-2">
+                  w<sub>0</sub>x<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> +
+                  w<sub>2</sub> = −2 + 6 − 3 = 1
+                </div>
+                <div class="equation-box mb-3">σ(1) = 1 / (1 + e<sup>−1</sup>) ≈ 0.73</div>
+                <h6 class="fw-bold">Backward pass</h6>
+                <div class="equation-box mb-2">
+                  sigmoid gate: [1.00] × [(1 − 0.73)(0.73)] ≈ 0.2
+                </div>
+                <div class="equation-box mb-2">
+                  add gates: 0.2 flows to every summand (and to w<sub>2</sub>)
+                </div>
+                <div class="equation-box mb-3">
+                  w<sub>0</sub>: [0.2] × [x<sub>0</sub> = −1] = −0.2
+                  &nbsp;&nbsp; x<sub>0</sub>: [0.2] × [w<sub>0</sub> = 2] = 0.4
+                </div>
+                <p class="mb-0">
+                  The computational graph is not unique: grouping the last
+                  operations into a single sigmoid node makes the local
+                  gradient easy to compute.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">
+                  Modular Implementation: forward() / backward() API
+                </h4>
+                <p>
+                  Frameworks such as PyTorch represent each operation as a node
+                  with a <code>forward</code> method that computes the output
+                  and caches what is needed, and a <code>backward</code> method
+                  that multiplies the upstream gradient by the local gradient.
+                </p>
+<pre class="equation-box mb-0"><code>class Multiply(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, y):
+        ctx.save_for_backward(x, y)   # cache values needed in backward
+        z = x * y
+        return z
+
+    @staticmethod
+    def backward(ctx, grad_z):        # upstream gradient dL/dz
+        x, y = ctx.saved_tensors
+        grad_x = y * grad_z           # dz/dx * dL/dz
+        grad_y = x * grad_z           # dz/dy * dL/dz
+        return grad_x, grad_y</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slides -->
+    <section id="slides" class="section-padding bg-light">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Lecture Slides</h2>
+          <p class="text-muted mb-0">
+            Browse the slides below or open them in a new tab.
+          </p>
+          <p class="mb-0">
+            Lecture slides:
+            <a
+              href="https://adam-dziedzic.com/static/assets/slides/Backpropagation.pdf"
+              target="_blank"
+              >adam-dziedzic.com/static/assets/slides/Backpropagation.pdf</a
+            >
+          </p>
+        </div>
+
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <div class="ratio ratio-16x9 rounded overflow-hidden mb-4">
+              <iframe
+                src="https://adam-dziedzic.com/static/assets/slides/Backpropagation.pdf"
+                title="Neural Networks and Backpropagation slides"
+              >
+              </iframe>
+            </div>
+            <a
+              href="https://adam-dziedzic.com/static/assets/slides/Backpropagation.pdf"
+              target="_blank"
+              class="btn btn-primary"
+            >
+              Open Slides (PDF)
+            </a>
+            <p class="small text-muted mt-3 mb-0">
+              Slides adapted from
+              <a href="https://cs231n.stanford.edu/" target="_blank"
+                >Stanford CS231n: Deep Learning for Computer Vision</a
+              >
+              (Lectures 3 and 4, 2025).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions -->
+    <section id="questions" class="section-padding">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Submit Questions for the In-Person Meeting</h2>
+          <p class="text-muted mb-0">
+            Use the Google Form below to submit questions in advance.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Google Form</h4>
+                <p>
+                  If anything about gradient descent, activation functions,
+                  computational graphs, the chain rule, or Jacobians is unclear,
+                  please submit your question before the in-person session.
+                </p>
+                <!-- TODO: replace href="#" with the Google Form link for this lecture -->
+                <a
+                  href="#"
+                  target="_blank"
+                  class="btn btn-primary disabled"
+                  aria-disabled="true"
+                >
+                  Submit a Question (form coming soon)
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Suggested Questions</h4>
+                <ul class="mb-0">
+                  <li>
+                    Why do we still need the numerical gradient if the analytic
+                    gradient is exact?
+                  </li>
+                  <li>
+                    Why does a deep network without activation functions reduce
+                    to a linear classifier?
+                  </li>
+                  <li>
+                    Why are gradients summed when a variable is used in several
+                    places (copy gate)?
+                  </li>
+                  <li>
+                    What values must be cached during the forward pass, and why?
+                  </li>
+                  <li>
+                    How can we compute ∂L/∂W for a matrix multiply without
+                    building the Jacobian?
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blog -->
+    <section id="blog" class="section-padding bg-light">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">
+            Executive Summary: Understanding Backpropagation
+          </h2>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body p-4">
+                <p>
+                  Training a model means finding parameters that make the loss
+                  small. Gradient descent does this by repeatedly stepping in
+                  the direction of the negative gradient, the direction of
+                  steepest descent. Because summing the loss over the full
+                  dataset is expensive, we use stochastic gradient descent on
+                  minibatches of 32 to 256 examples, often combined with
+                  optimizers such as momentum, RMSProp, or Adam and with a
+                  learning-rate schedule.
+                </p>
+                <p>
+                  We could estimate the gradient numerically by perturbing each
+                  weight by a tiny amount and measuring the change in the loss.
+                  But a model has millions of weights, so this is far too slow,
+                  and the result is only approximate. The loss is simply a
+                  function of the weights, so we can use calculus to compute an
+                  exact analytic gradient, and keep the numerical version as a
+                  gradient check.
+                </p>
+                <p>
+                  Neural networks replace the linear score function
+                  <code>f = Wx</code> with compositions such as
+                  <code>f = W<sub>2</sub> max(0, W<sub>1</sub>x)</code>. The
+                  first layer learns many templates (for example 100 instead of
+                  10) that can be shared between classes, and the non-linearity
+                  lets the network separate data that no linear classifier can.
+                  More neurons mean more capacity; to prevent overfitting we
+                  increase regularization rather than shrink the network.
+                </p>
+                <p>
+                  Deriving gradients for such models by hand quickly becomes
+                  infeasible. Backpropagation solves this by breaking the
+                  computation into a graph of simple operations. During the
+                  forward pass, each node computes its output and caches the
+                  values it needs. During the backward pass, each node receives
+                  the upstream gradient, multiplies it by its local gradient,
+                  and passes the result downstream. Every node only needs to
+                  know its own derivative, which is why the approach scales to
+                  convolutional networks and other very complex models.
+                </p>
+                <p class="mb-0">
+                  The same idea extends to vectors and matrices. The local
+                  derivatives become Jacobians, but these are usually enormous
+                  and sparse, so we never form them explicitly. For a matrix
+                  multiply <code>y = xW</code>, the gradients reduce to
+                  <code>∂L/∂x = (∂L/∂y)W<sup>T</sup></code> and
+                  <code>∂L/∂W = x<sup>T</sup>(∂L/∂y)</code>. These formulas are
+                  easy to remember because they are the only way to make the
+                  shapes match.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Key Takeaways</h4>
+                <ul>
+                  <li>
+                    Use analytic gradients; verify them with a numerical
+                    gradient check
+                  </li>
+                  <li>
+                    Neural networks = linear layers + non-linear activations
+                  </li>
+                  <li>
+                    Backprop = chain rule applied recursively on a computational
+                    graph
+                  </li>
+                  <li>Downstream gradient = upstream gradient × local gradient</li>
+                  <li>
+                    ∂L/∂x always has the same shape as x; never build full
+                    Jacobians
+                  </li>
+                </ul>
+
+                <hr />
+
+                <h5 class="fw-bold">Best Mental Model</h5>
+                <p class="mb-0">
+                  Think of every node in the graph as a small worker that only
+                  knows its own local derivative. The loss sends a signal
+                  backwards, and each worker scales it by its local gradient and
+                  passes it on, so no one ever needs to know the whole
+                  network's formula.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="section-padding">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Student Quiz</h2>
+          <p class="text-muted mb-0">
+            Answer the questions below based on the lecture.
+          </p>
+        </div>
+
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <form id="quizForm">
+              <div class="quiz-item mb-4">
+                <h5>
+                  1. Which statement about numerical and analytic gradients is
+                  correct?
+                </h5>
+                <div>
+                  <input type="radio" name="q1" value="a" /> The numerical
+                  gradient is exact and fast
+                </div>
+                <div>
+                  <input type="radio" name="q1" value="b" /> The analytic
+                  gradient is approximate but easy to write
+                </div>
+                <div>
+                  <input type="radio" name="q1" value="c" /> Use the analytic
+                  gradient, and check it with the numerical gradient
+                </div>
+                <div>
+                  <input type="radio" name="q1" value="d" /> Only the numerical
+                  gradient can be used for neural networks
+                </div>
+                <div class="feedback mt-2" id="f1"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  2. Why does stochastic gradient descent use minibatches?
+                </h5>
+                <div>
+                  <input type="radio" name="q2" value="a" /> Computing the full
+                  sum over all N examples is expensive when N is large
+                </div>
+                <div>
+                  <input type="radio" name="q2" value="b" /> Minibatches give
+                  the exact gradient
+                </div>
+                <div>
+                  <input type="radio" name="q2" value="c" /> Minibatches remove
+                  the need for a learning rate
+                </div>
+                <div>
+                  <input type="radio" name="q2" value="d" /> Minibatches make
+                  the loss function linear
+                </div>
+                <div class="feedback mt-2" id="f2"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  3. What happens if we build a deep neural network without any
+                  activation functions?
+                </h5>
+                <div>
+                  <input type="radio" name="q3" value="a" /> It becomes more
+                  expressive
+                </div>
+                <div>
+                  <input type="radio" name="q3" value="b" /> It collapses to a
+                  linear classifier
+                </div>
+                <div>
+                  <input type="radio" name="q3" value="c" /> It cannot be
+                  trained with gradient descent
+                </div>
+                <div>
+                  <input type="radio" name="q3" value="d" /> It becomes a
+                  recurrent network
+                </div>
+                <div class="feedback mt-2" id="f3"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  4. Which activation function is recommended as a good default
+                  for most problems?
+                </h5>
+                <div><input type="radio" name="q4" value="a" /> Sigmoid</div>
+                <div><input type="radio" name="q4" value="b" /> tanh</div>
+                <div><input type="radio" name="q4" value="c" /> ReLU</div>
+                <div>
+                  <input type="radio" name="q4" value="d" /> No activation
+                </div>
+                <div class="feedback mt-2" id="f4"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  5. Your network overfits. What does the lecture recommend?
+                </h5>
+                <div>
+                  <input type="radio" name="q5" value="a" /> Make the network
+                  smaller
+                </div>
+                <div>
+                  <input type="radio" name="q5" value="b" /> Remove all
+                  activation functions
+                </div>
+                <div>
+                  <input type="radio" name="q5" value="c" /> Use stronger
+                  regularization instead of shrinking the network
+                </div>
+                <div>
+                  <input type="radio" name="q5" value="d" /> Use the numerical
+                  gradient
+                </div>
+                <div class="feedback mt-2" id="f5"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  6. For f = (x + y) · z with x = −2, y = 5, z = −4, what is
+                  ∂f/∂x?
+                </h5>
+                <div><input type="radio" name="q6" value="a" /> 3</div>
+                <div><input type="radio" name="q6" value="b" /> −4</div>
+                <div><input type="radio" name="q6" value="c" /> −12</div>
+                <div><input type="radio" name="q6" value="d" /> 1</div>
+                <div class="feedback mt-2" id="f6"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  7. In backpropagation, how is the downstream gradient of a
+                  node computed?
+                </h5>
+                <div>
+                  <input type="radio" name="q7" value="a" /> Upstream gradient
+                  plus local gradient
+                </div>
+                <div>
+                  <input type="radio" name="q7" value="b" /> Upstream gradient
+                  times local gradient
+                </div>
+                <div>
+                  <input type="radio" name="q7" value="c" /> Local gradient
+                  only
+                </div>
+                <div>
+                  <input type="radio" name="q7" value="d" /> The loss divided
+                  by the input
+                </div>
+                <div class="feedback mt-2" id="f7"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>8. Which gate acts as a "gradient router"?</h5>
+                <div><input type="radio" name="q8" value="a" /> add gate</div>
+                <div><input type="radio" name="q8" value="b" /> mul gate</div>
+                <div><input type="radio" name="q8" value="c" /> copy gate</div>
+                <div><input type="radio" name="q8" value="d" /> max gate</div>
+                <div class="feedback mt-2" id="f8"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  9. What is the shape of ∂L/∂x if x is an N×D matrix and L is
+                  a scalar loss?
+                </h5>
+                <div><input type="radio" name="q9" value="a" /> N×D</div>
+                <div><input type="radio" name="q9" value="b" /> D×N</div>
+                <div><input type="radio" name="q9" value="c" /> A scalar</div>
+                <div>
+                  <input type="radio" name="q9" value="d" /> (N×D)×(N×D)
+                </div>
+                <div class="feedback mt-2" id="f9"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  10. Why do we never explicitly form the Jacobian for a matrix
+                  multiply in a neural network?
+                </h5>
+                <div>
+                  <input type="radio" name="q10" value="a" /> Jacobians are
+                  not defined for matrices
+                </div>
+                <div>
+                  <input type="radio" name="q10" value="b" /> It can be huge
+                  (e.g., ~256 GB) and sparse; we compute its product
+                  implicitly instead
+                </div>
+                <div>
+                  <input type="radio" name="q10" value="c" /> The chain rule
+                  does not apply to matrices
+                </div>
+                <div>
+                  <input type="radio" name="q10" value="d" /> PyTorch does not
+                  support matrices
+                </div>
+                <div class="feedback mt-2" id="f10"></div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  onclick="checkQuiz()"
+                >
+                  Check Answers
+                </button>
+                <button
+                  type="reset"
+                  class="btn btn-outline-secondary"
+                  onclick="resetQuiz()"
+                >
+                  Reset Quiz
+                </button>
+              </div>
+
+              <div id="quizResult" class="mt-4 fw-bold"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Additional Materials -->
+    <section id="materials" class="section-padding bg-light">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Additional Materials</h2>
+          <p class="text-muted mb-0">
+            Recommended resources and activities to provide the best learning
+            experience.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Backprop Cheat Sheet</h5>
+                <p class="mb-0">
+                  Create a one-page summary of the four gate patterns (add, mul,
+                  copy, max), the sigmoid local gradient, and the matrix
+                  multiply gradients.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Coding Notebook</h5>
+                <p class="mb-0">
+                  Implement a 2-layer neural network in NumPy (~20 lines) with a
+                  hand-written backward pass, and compare its gradients with
+                  PyTorch autograd.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Gradient Check</h5>
+                <p class="mb-0">
+                  Write a numerical gradient function using finite differences
+                  and use it to verify your analytic gradients on a small
+                  network.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Glossary of Terms</h5>
+                <p class="mb-0">
+                  Write down definitions for gradient, Jacobian, computational
+                  graph, upstream gradient, local gradient, downstream gradient,
+                  and activation function.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Build Your Own Autograd</h5>
+                <p class="mb-0">
+                  Implement a tiny scalar autograd engine with
+                  <code>forward()</code> / <code>backward()</code> nodes and a
+                  topological sort over the computational graph.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">In-Class Activity</h5>
+                <p class="mb-0">
+                  Use the TensorFlow Playground to explore how the number of
+                  layers, neurons, and the activation function change the
+                  decision boundary on non-linearly separable data.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mt-4">
+          <div class="card-body p-4">
+            <h4 id="recommended-materials" class="fw-bold mb-3">
+              Recommended additional materials
+            </h4>
+
+            <ol class="list-group list-group-numbered list-group-flush mb-0">
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://doi.org/10.1038/323533a0"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Learning Representations by Back-propagating Errors
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    David E. Rumelhart, Geoffrey E. Hinton &amp; Ronald J.
+                    Williams, <em>Nature</em>, 1986. The classic backpropagation
+                    paper.
+                  </div>
+                </div>
+                <span class="badge bg-primary rounded-pill">Paper</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://cs231n.github.io/optimization-2/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      CS231n Notes: Backpropagation, Intuitions
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Stanford CS231n course notes on computational graphs, the
+                    chain rule, and gradient-flow patterns.
+                  </div>
+                </div>
+                <span class="badge bg-info rounded-pill">Notes</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="http://cs231n.stanford.edu/handouts/linear-backprop.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Backpropagation for a Linear Layer
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    CS231n handout deriving the matrix-multiply gradients
+                    without forming Jacobians explicitly.
+                  </div>
+                </div>
+                <span class="badge bg-info rounded-pill">Notes</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://colah.github.io/posts/2015-08-Backprop/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Calculus on Computational Graphs: Backpropagation
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Christopher Olah, 2015. Visual explanation of forward- and
+                    reverse-mode differentiation on graphs.
+                  </div>
+                </div>
+                <span class="badge bg-success rounded-pill">Blog</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://karpathy.medium.com/yes-you-should-understand-backprop-e2f06eab496b"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Yes You Should Understand Backprop
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Andrej Karpathy, 2016. Why backprop is a leaky abstraction:
+                    vanishing gradients, dying ReLUs, and exploding gradients.
+                  </div>
+                </div>
+                <span class="badge bg-success rounded-pill">Blog</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://playground.tensorflow.org/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      TensorFlow Playground
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Interactive demo for training small neural networks in the
+                    browser. See also the
+                    <a
+                      href="http://cs.stanford.edu/people/karpathy/convnetjs/demo/classify2d.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >ConvNetJS 2D classification demo</a
+                    >.
+                  </div>
+                </div>
+                <span class="badge bg-warning text-dark rounded-pill"
+                  >Demo</span
+                >
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://github.com/karpathy/micrograd"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      micrograd: A Tiny Autograd Engine
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Andrej Karpathy. A ~100-line scalar autograd engine
+                    implementing backpropagation over a dynamically built
+                    computational graph, plus a small neural network library on
+                    top.
+                  </div>
+                </div>
+                <span class="badge bg-dark rounded-pill">Code</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4 footer-custom">
+      <div class="container text-center">
+        <p class="mb-1 fw-semibold">Neural Networks and Backpropagation</p>
+        <p class="mb-0 small">
+          Slides adapted from
+          <a href="https://cs231n.stanford.edu/" target="_blank"
+            >Stanford CS231n</a
+          >.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Quiz Script -->
+    <script>
+      const answers = {
+        q1: "c",
+        q2: "a",
+        q3: "b",
+        q4: "c",
+        q5: "c",
+        q6: "b",
+        q7: "b",
+        q8: "d",
+        q9: "a",
+        q10: "b",
+      };
+
+      const explanations = {
+        q1: "Numerical gradients are approximate and slow; analytic gradients are exact and fast but error-prone. Always use the analytic gradient and verify it with a gradient check.",
+        q2: "The full loss sums over all N training examples. SGD approximates this sum with a minibatch (e.g., 32/64/128/256 examples).",
+        q3: "A composition of linear functions is itself linear, so without a non-linearity, W2 W1 x is just another linear classifier.",
+        q4: "ReLU, max(0, x), is a good default activation function for most problems.",
+        q5: "Do not use the size of the neural network as a regularizer. Keep the capacity and use stronger regularization instead.",
+        q6: "q = x + y = 3, f = q·z. ∂f/∂q = z = −4, and the add gate passes it on unchanged: ∂f/∂x = −4 · 1 = −4.",
+        q7: "By the chain rule, downstream gradient = upstream gradient × local gradient.",
+        q8: "The max gate routes the full upstream gradient to the input that was largest in the forward pass, and zero to the others.",
+        q9: "The gradient of a scalar loss with respect to a variable always has the same shape as that variable.",
+        q10: "For N=64 and D=M=4096, each Jacobian takes ~256 GB. It is also sparse, so we compute products like (∂L/∂y)Wᵀ directly.",
+      };
+
+      function checkQuiz() {
+        let score = 0;
+
+        for (let i = 1; i <= 10; i++) {
+          const q = "q" + i;
+          const selected = document.querySelector(`input[name="${q}"]:checked`);
+          const feedback = document.getElementById("f" + i);
+
+          if (!selected) {
+            feedback.innerHTML = `<span class="text-danger fw-semibold">No answer selected.</span> ${explanations[q]}`;
+            continue;
+          }
+
+          if (selected.value === answers[q]) {
+            score++;
+            feedback.innerHTML = `<span class="text-success fw-semibold">Correct.</span> ${explanations[q]}`;
+          } else {
+            feedback.innerHTML = `<span class="text-danger fw-semibold">Incorrect.</span> ${explanations[q]}`;
+          }
+        }
+
+        const result = document.getElementById("quizResult");
+        result.innerHTML = `Your score: <span class="text-primary">${score}/10</span>`;
+
+        if (score === 10) {
+          result.innerHTML += ` — Excellent!`;
+        } else if (score >= 7) {
+          result.innerHTML += ` — Very good. Review the feedback for the missed questions.`;
+        } else if (score >= 5) {
+          result.innerHTML += ` — Good start. Revisit the worked examples and the blog section.`;
+        } else {
+          result.innerHTML += ` — Please review the lecture sections carefully and try again.`;
+        }
+      }
+
+      function resetQuiz() {
+        document.getElementById("quizResult").innerHTML = "";
+        for (let i = 1; i <= 10; i++) {
+          document.getElementById("f" + i).innerHTML = "";
+        }
+      }
+    </script>
+  </body>
+</html>
