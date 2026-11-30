@@ -82,11 +82,9 @@ permalink: backprop/
                 Back Propagation in Deep Neural Networks
               </h1>
               <p class="lead mb-4">
-                Learn how stacking linear layers with non-linear activation
-                functions gives neural networks their representational power,
-                and how backpropagation, the recursive application of the chain
-                rule on a computational graph, computes the gradients we need to
-                train them.
+                Learn how backpropagation, the recursive application of the
+                chain rule on a computational graph, computes the gradients we
+                need to train neural networks.
               </p>
               <div class="d-flex flex-wrap gap-2">
                 <a href="#quiz" class="btn btn-primary btn-lg">Take the Quiz</a>
@@ -165,13 +163,12 @@ permalink: backprop/
               changes. The solution is <strong>backpropagation</strong>: express
               the computation as a <strong>computational graph</strong> and
               recursively apply the <strong>chain rule</strong>, multiplying the
-              <em>upstream gradient</em> by each node's
-              <em>local gradient</em>. We work through scalar examples, identify
-              patterns in gradient flow, see how frameworks such as PyTorch
-              implement nodes with a <code>forward()</code> /
-              <code>backward()</code> API, and finally generalize backprop to
-              vectors, matrices, and tensors using Jacobians, without ever
-              forming them explicitly.
+              <em>upstream gradient</em> by each node's <em>local gradient</em>.
+              We work through scalar examples, identify patterns in gradient
+              flow, see how frameworks such as PyTorch implement nodes with a
+              <code>forward()</code> / <code>backward()</code> API, and finally
+              generalize backprop to vectors, matrices, and tensors using
+              Jacobians, without ever forming them explicitly.
             </p>
           </div>
         </div>
@@ -277,8 +274,7 @@ permalink: backprop/
                   network)
                 </div>
                 <div class="equation-box mb-2">
-                  ∂L/∂x = ∂L/∂z · ∂z/∂x (downstream = upstream × local
-                  gradient)
+                  ∂L/∂x = ∂L/∂z · ∂z/∂x (downstream = upstream × local gradient)
                 </div>
                 <div class="equation-box mb-2">
                   dσ(x)/dx = (1 − σ(x)) σ(x) (sigmoid local gradient)
@@ -343,9 +339,7 @@ permalink: backprop/
                 <p>
                   <code
                     >f(w, x) = 1 / (1 + e<sup
-                      >−(w<sub>0</sub>x<sub>0</sub> + w<sub>1</sub>x<sub
-                        >1</sub
-                      >
+                      >−(w<sub>0</sub>x<sub>0</sub> + w<sub>1</sub>x<sub>1</sub>
                       + w<sub>2</sub>)</sup
                     >)</code
                   >
@@ -360,7 +354,9 @@ permalink: backprop/
                   w<sub>0</sub>x<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> +
                   w<sub>2</sub> = −2 + 6 − 3 = 1
                 </div>
-                <div class="equation-box mb-3">σ(1) = 1 / (1 + e<sup>−1</sup>) ≈ 0.73</div>
+                <div class="equation-box mb-3">
+                  σ(1) = 1 / (1 + e<sup>−1</sup>) ≈ 0.73
+                </div>
                 <h6 class="fw-bold">Backward pass</h6>
                 <div class="equation-box mb-2">
                   sigmoid gate: [1.00] × [(1 − 0.73)(0.73)] ≈ 0.2
@@ -374,8 +370,8 @@ permalink: backprop/
                 </div>
                 <p class="mb-0">
                   The computational graph is not unique: grouping the last
-                  operations into a single sigmoid node makes the local
-                  gradient easy to compute.
+                  operations into a single sigmoid node makes the local gradient
+                  easy to compute.
                 </p>
               </div>
             </div>
@@ -393,7 +389,9 @@ permalink: backprop/
                   and caches what is needed, and a <code>backward</code> method
                   that multiplies the upstream gradient by the local gradient.
                 </p>
-<pre class="equation-box mb-0"><code>class Multiply(torch.autograd.Function):
+                <pre
+                  class="equation-box mb-0"
+                ><code>class Multiply(torch.autograd.Function):
     @staticmethod
     def forward(ctx, x, y):
         ctx.save_for_backward(x, y)   # cache values needed in backward
@@ -605,7 +603,9 @@ permalink: backprop/
                     Backprop = chain rule applied recursively on a computational
                     graph
                   </li>
-                  <li>Downstream gradient = upstream gradient × local gradient</li>
+                  <li>
+                    Downstream gradient = upstream gradient × local gradient
+                  </li>
                   <li>
                     ∂L/∂x always has the same shape as x; never build full
                     Jacobians
@@ -619,8 +619,8 @@ permalink: backprop/
                   Think of every node in the graph as a small worker that only
                   knows its own local derivative. The loss sends a signal
                   backwards, and each worker scales it by its local gradient and
-                  passes it on, so no one ever needs to know the whole
-                  network's formula.
+                  passes it on, so no one ever needs to know the whole network's
+                  formula.
                 </p>
               </div>
             </div>
@@ -776,12 +776,11 @@ permalink: backprop/
                   times local gradient
                 </div>
                 <div>
-                  <input type="radio" name="q7" value="c" /> Local gradient
-                  only
+                  <input type="radio" name="q7" value="c" /> Local gradient only
                 </div>
                 <div>
-                  <input type="radio" name="q7" value="d" /> The loss divided
-                  by the input
+                  <input type="radio" name="q7" value="d" /> The loss divided by
+                  the input
                 </div>
                 <div class="feedback mt-2" id="f7"></div>
               </div>
@@ -797,8 +796,8 @@ permalink: backprop/
 
               <div class="quiz-item mb-4">
                 <h5>
-                  9. What is the shape of ∂L/∂x if x is an N×D matrix and L is
-                  a scalar loss?
+                  9. What is the shape of ∂L/∂x if x is an N×D matrix and L is a
+                  scalar loss?
                 </h5>
                 <div><input type="radio" name="q9" value="a" /> N×D</div>
                 <div><input type="radio" name="q9" value="b" /> D×N</div>
@@ -815,13 +814,13 @@ permalink: backprop/
                   multiply in a neural network?
                 </h5>
                 <div>
-                  <input type="radio" name="q10" value="a" /> Jacobians are
-                  not defined for matrices
+                  <input type="radio" name="q10" value="a" /> Jacobians are not
+                  defined for matrices
                 </div>
                 <div>
                   <input type="radio" name="q10" value="b" /> It can be huge
-                  (e.g., ~256 GB) and sparse; we compute its product
-                  implicitly instead
+                  (e.g., ~256 GB) and sparse; we compute its product implicitly
+                  instead
                 </div>
                 <div>
                   <input type="radio" name="q10" value="c" /> The chain rule
@@ -993,13 +992,12 @@ permalink: backprop/
                   </div>
                   <div class="small text-muted">
                     Ian Goodfellow, Yoshua Bengio &amp; Aaron Courville,
-                    <em>Deep Learning</em>, MIT Press, 2016. Chapter 6,
-                    Section 6.5.
+                    <em>Deep Learning</em>, MIT Press, 2016. Chapter 6, Section
+                    6.5.
                   </div>
                 </div>
                 <span class="badge bg-secondary rounded-pill">Book</span>
               </li>
-
 
               <li
                 class="list-group-item d-flex justify-content-between align-items-start px-0"
