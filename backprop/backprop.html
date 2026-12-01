@@ -664,169 +664,85 @@ permalink: backprop/
 
               <div class="quiz-item mb-4">
                 <h5>
-                  2. Why does stochastic gradient descent use minibatches?
+                  2. For f = (x + y) · z with x = −2, y = 5, z = −4, what is
+                  ∂f/∂x?
                 </h5>
-                <div>
-                  <input type="radio" name="q2" value="a" /> Computing the full
-                  sum over all N examples is expensive when N is large
-                </div>
-                <div>
-                  <input type="radio" name="q2" value="b" /> Minibatches give
-                  the exact gradient
-                </div>
-                <div>
-                  <input type="radio" name="q2" value="c" /> Minibatches remove
-                  the need for a learning rate
-                </div>
-                <div>
-                  <input type="radio" name="q2" value="d" /> Minibatches make
-                  the loss function linear
-                </div>
+                <div><input type="radio" name="q2" value="a" /> 3</div>
+                <div><input type="radio" name="q2" value="b" /> −4</div>
+                <div><input type="radio" name="q2" value="c" /> −12</div>
+                <div><input type="radio" name="q2" value="d" /> 1</div>
                 <div class="feedback mt-2" id="f2"></div>
               </div>
 
               <div class="quiz-item mb-4">
                 <h5>
-                  3. What happens if we build a deep neural network without any
-                  activation functions?
+                  3. In backpropagation, how is the downstream gradient of a
+                  node computed?
                 </h5>
                 <div>
-                  <input type="radio" name="q3" value="a" /> It becomes more
-                  expressive
+                  <input type="radio" name="q3" value="a" /> Upstream gradient
+                  plus local gradient
                 </div>
                 <div>
-                  <input type="radio" name="q3" value="b" /> It collapses to a
-                  linear classifier
+                  <input type="radio" name="q3" value="b" /> Upstream gradient
+                  times local gradient
                 </div>
                 <div>
-                  <input type="radio" name="q3" value="c" /> It cannot be
-                  trained with gradient descent
+                  <input type="radio" name="q3" value="c" /> Local gradient only
                 </div>
                 <div>
-                  <input type="radio" name="q3" value="d" /> It becomes a
-                  recurrent network
+                  <input type="radio" name="q3" value="d" /> The loss divided by
+                  the input
                 </div>
                 <div class="feedback mt-2" id="f3"></div>
               </div>
 
               <div class="quiz-item mb-4">
-                <h5>
-                  4. Which activation function is recommended as a good default
-                  for most problems?
-                </h5>
-                <div><input type="radio" name="q4" value="a" /> Sigmoid</div>
-                <div><input type="radio" name="q4" value="b" /> tanh</div>
-                <div><input type="radio" name="q4" value="c" /> ReLU</div>
-                <div>
-                  <input type="radio" name="q4" value="d" /> No activation
-                </div>
+                <h5>4. Which gate acts as a "gradient router"?</h5>
+                <div><input type="radio" name="q4" value="a" /> add gate</div>
+                <div><input type="radio" name="q4" value="b" /> mul gate</div>
+                <div><input type="radio" name="q4" value="c" /> copy gate</div>
+                <div><input type="radio" name="q4" value="d" /> max gate</div>
                 <div class="feedback mt-2" id="f4"></div>
               </div>
 
               <div class="quiz-item mb-4">
                 <h5>
-                  5. Your network overfits. What does the lecture recommend?
+                  5. What is the shape of ∂L/∂x if x is an N×D matrix and L is a
+                  scalar loss?
                 </h5>
+                <div><input type="radio" name="q5" value="a" /> N×D</div>
+                <div><input type="radio" name="q5" value="b" /> D×N</div>
+                <div><input type="radio" name="q5" value="c" /> A scalar</div>
                 <div>
-                  <input type="radio" name="q5" value="a" /> Make the network
-                  smaller
-                </div>
-                <div>
-                  <input type="radio" name="q5" value="b" /> Remove all
-                  activation functions
-                </div>
-                <div>
-                  <input type="radio" name="q5" value="c" /> Use stronger
-                  regularization instead of shrinking the network
-                </div>
-                <div>
-                  <input type="radio" name="q5" value="d" /> Use the numerical
-                  gradient
+                  <input type="radio" name="q5" value="d" /> (N×D)×(N×D)
                 </div>
                 <div class="feedback mt-2" id="f5"></div>
               </div>
 
               <div class="quiz-item mb-4">
                 <h5>
-                  6. For f = (x + y) · z with x = −2, y = 5, z = −4, what is
-                  ∂f/∂x?
-                </h5>
-                <div><input type="radio" name="q6" value="a" /> 3</div>
-                <div><input type="radio" name="q6" value="b" /> −4</div>
-                <div><input type="radio" name="q6" value="c" /> −12</div>
-                <div><input type="radio" name="q6" value="d" /> 1</div>
-                <div class="feedback mt-2" id="f6"></div>
-              </div>
-
-              <div class="quiz-item mb-4">
-                <h5>
-                  7. In backpropagation, how is the downstream gradient of a
-                  node computed?
-                </h5>
-                <div>
-                  <input type="radio" name="q7" value="a" /> Upstream gradient
-                  plus local gradient
-                </div>
-                <div>
-                  <input type="radio" name="q7" value="b" /> Upstream gradient
-                  times local gradient
-                </div>
-                <div>
-                  <input type="radio" name="q7" value="c" /> Local gradient only
-                </div>
-                <div>
-                  <input type="radio" name="q7" value="d" /> The loss divided by
-                  the input
-                </div>
-                <div class="feedback mt-2" id="f7"></div>
-              </div>
-
-              <div class="quiz-item mb-4">
-                <h5>8. Which gate acts as a "gradient router"?</h5>
-                <div><input type="radio" name="q8" value="a" /> add gate</div>
-                <div><input type="radio" name="q8" value="b" /> mul gate</div>
-                <div><input type="radio" name="q8" value="c" /> copy gate</div>
-                <div><input type="radio" name="q8" value="d" /> max gate</div>
-                <div class="feedback mt-2" id="f8"></div>
-              </div>
-
-              <div class="quiz-item mb-4">
-                <h5>
-                  9. What is the shape of ∂L/∂x if x is an N×D matrix and L is a
-                  scalar loss?
-                </h5>
-                <div><input type="radio" name="q9" value="a" /> N×D</div>
-                <div><input type="radio" name="q9" value="b" /> D×N</div>
-                <div><input type="radio" name="q9" value="c" /> A scalar</div>
-                <div>
-                  <input type="radio" name="q9" value="d" /> (N×D)×(N×D)
-                </div>
-                <div class="feedback mt-2" id="f9"></div>
-              </div>
-
-              <div class="quiz-item mb-4">
-                <h5>
-                  10. Why do we never explicitly form the Jacobian for a matrix
+                  6. Why do we never explicitly form the Jacobian for a matrix
                   multiply in a neural network?
                 </h5>
                 <div>
-                  <input type="radio" name="q10" value="a" /> Jacobians are not
+                  <input type="radio" name="q6" value="a" /> Jacobians are not
                   defined for matrices
                 </div>
                 <div>
-                  <input type="radio" name="q10" value="b" /> It can be huge
+                  <input type="radio" name="q6" value="b" /> It can be huge
                   (e.g., ~256 GB) and sparse; we compute its product implicitly
                   instead
                 </div>
                 <div>
-                  <input type="radio" name="q10" value="c" /> The chain rule
+                  <input type="radio" name="q6" value="c" /> The chain rule
                   does not apply to matrices
                 </div>
                 <div>
-                  <input type="radio" name="q10" value="d" /> PyTorch does not
+                  <input type="radio" name="q6" value="d" /> PyTorch does not
                   support matrices
                 </div>
-                <div class="feedback mt-2" id="f10"></div>
+                <div class="feedback mt-2" id="f6"></div>
               </div>
 
               <div class="d-flex flex-wrap gap-2">
@@ -1139,13 +1055,7 @@ permalink: backprop/
     <!-- Footer -->
     <footer class="py-4 footer-custom">
       <div class="container text-center">
-        <p class="mb-1 fw-semibold">Back Propagation in Deep Neural Networks</p>
-        <p class="mb-0 small">
-          Slides adapted from
-          <a href="https://cs231n.stanford.edu/" target="_blank"
-            >Stanford CS231n</a
-          >.
-        </p>
+        <p class="mb-0 fw-semibold">Backpropagation in Deep Neural Networks.</p>
       </div>
     </footer>
 
@@ -1160,34 +1070,26 @@ permalink: backprop/
     <script>
       const answers = {
         q1: "c",
-        q2: "a",
+        q2: "b",
         q3: "b",
-        q4: "c",
-        q5: "c",
+        q4: "d",
+        q5: "a",
         q6: "b",
-        q7: "b",
-        q8: "d",
-        q9: "a",
-        q10: "b",
       };
 
       const explanations = {
         q1: "Numerical gradients are approximate and slow; analytic gradients are exact and fast but error-prone. Always use the analytic gradient and verify it with a gradient check.",
-        q2: "The full loss sums over all N training examples. SGD approximates this sum with a minibatch (e.g., 32/64/128/256 examples).",
-        q3: "A composition of linear functions is itself linear, so without a non-linearity, W2 W1 x is just another linear classifier.",
-        q4: "ReLU, max(0, x), is a good default activation function for most problems.",
-        q5: "Do not use the size of the neural network as a regularizer. Keep the capacity and use stronger regularization instead.",
-        q6: "q = x + y = 3, f = q·z. ∂f/∂q = z = −4, and the add gate passes it on unchanged: ∂f/∂x = −4 · 1 = −4.",
-        q7: "By the chain rule, downstream gradient = upstream gradient × local gradient.",
-        q8: "The max gate routes the full upstream gradient to the input that was largest in the forward pass, and zero to the others.",
-        q9: "The gradient of a scalar loss with respect to a variable always has the same shape as that variable.",
-        q10: "For N=64 and D=M=4096, each Jacobian takes ~256 GB. It is also sparse, so we compute products like (∂L/∂y)Wᵀ directly.",
+        q2: "q = x + y = 3, f = q·z. ∂f/∂q = z = −4, and the add gate passes it on unchanged: ∂f/∂x = −4 · 1 = −4.",
+        q3: "By the chain rule, downstream gradient = upstream gradient × local gradient.",
+        q4: "The max gate routes the full upstream gradient to the input that was largest in the forward pass, and zero to the others.",
+        q5: "The gradient of a scalar loss with respect to a variable always has the same shape as that variable.",
+        q6: "For N=64 and D=M=4096, each Jacobian takes ~256 GB. It is also sparse, so we compute products like (∂L/∂y)Wᵀ directly.",
       };
 
       function checkQuiz() {
         let score = 0;
 
-        for (let i = 1; i <= 10; i++) {
+        for (let i = 1; i <= 6; i++) {
           const q = "q" + i;
           const selected = document.querySelector(`input[name="${q}"]:checked`);
           const feedback = document.getElementById("f" + i);
@@ -1206,13 +1108,13 @@ permalink: backprop/
         }
 
         const result = document.getElementById("quizResult");
-        result.innerHTML = `Your score: <span class="text-primary">${score}/10</span>`;
+        result.innerHTML = `Your score: <span class="text-primary">${score}/6</span>`;
 
-        if (score === 10) {
+        if (score === 6) {
           result.innerHTML += ` — Excellent!`;
-        } else if (score >= 7) {
-          result.innerHTML += ` — Very good. Review the feedback for the missed questions.`;
         } else if (score >= 5) {
+          result.innerHTML += ` — Very good. Review the feedback for the missed questions.`;
+        } else if (score >= 3) {
           result.innerHTML += ` — Good start. Revisit the worked examples and the blog section.`;
         } else {
           result.innerHTML += ` — Please review the lecture sections carefully and try again.`;
@@ -1221,7 +1123,7 @@ permalink: backprop/
 
       function resetQuiz() {
         document.getElementById("quizResult").innerHTML = "";
-        for (let i = 1; i <= 10; i++) {
+        for (let i = 1; i <= 6; i++) {
           document.getElementById("f" + i).innerHTML = "";
         }
       }
