@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Basics of Transformers | Lecture Materials</title>
+    <meta
+      name="description"
+      content="Lecture materials for Basics of Transformers: abstract, lecture plan, worked examples, discussion questions, quiz, executive summary, and additional learning resources."
+    />
+    <link rel="icon" href="static/assets/img/favicon.ico" />
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav
+      class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top"
+    >
+      <div class="container">
+        <a class="navbar-brand fw-bold text-primary" href="#">Transformers</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#abstract">Abstract</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#overview">Overview</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#examples">Examples</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#questions">Questions</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="#blog">Blog</a></li>
+            <li class="nav-item"><a class="nav-link" href="#quiz">Quiz</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="#materials">Materials</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero-section py-5">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <div class="hero-card p-4 p-md-5">
+              <span class="badge bg-light text-primary mb-3 px-3 py-2"
+                >Deep Learning Lecture Series</span
+              >
+              <h1 class="display-5 fw-bold mb-3">Basics of Transformers</h1>
+              <p class="lead mb-4">
+                Learn why the Transformer replaced recurrence with attention,
+                how self-attention lets every token look at every other token
+                in parallel, and how queries, keys, values, multiple heads,
+                positional encodings, and residual connections fit together
+                into the architecture behind modern language and vision models.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="#quiz" class="btn btn-primary btn-lg">Take the Quiz</a>
+                <a href="#overview" class="btn btn-outline-light btn-lg"
+                  >Lecture Plan</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="info-card h-100 p-4">
+              <h5 class="fw-bold mb-3">Learning Goals</h5>
+              <ul class="mb-0">
+                <li>
+                  Explain why RNNs are hard to parallelize and struggle with
+                  long-range dependencies
+                </li>
+                <li>
+                  Compute scaled dot-product self-attention with queries, keys,
+                  and values
+                </li>
+                <li>
+                  Describe multi-head attention and why it helps
+                </li>
+                <li>
+                  Explain why Transformers need positional encodings
+                </li>
+                <li>
+                  Trace the encoder and decoder blocks, including masked and
+                  encoder-decoder attention
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Abstract -->
+    <section id="abstract" class="section-padding">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Lecture Abstract</h2>
+          <p class="text-muted mb-0">
+            A concise summary of the lecture topic and its core ideas.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body p-4">
+                <p>
+                  Recurrent neural networks and LSTMs process a sequence one
+                  token at a time. This makes training hard to parallelize, and
+                  information from early tokens must survive many steps to
+                  influence later ones. The
+                  <strong>Transformer</strong> (Vaswani et al., 2017, "Attention
+                  Is All You Need") removes recurrence entirely and relies on
+                  <strong>attention</strong>: every token directly computes a
+                  weighted combination of all other tokens in a single step.
+                </p>
+                <p>
+                  The core operation is
+                  <strong>scaled dot-product self-attention</strong>. Each
+                  token embedding is projected into a
+                  <strong>query</strong>, a <strong>key</strong>, and a
+                  <strong>value</strong>. Queries are compared with keys to
+                  produce attention weights via a softmax, and these weights
+                  average the values. <strong>Multi-head attention</strong> runs
+                  several such operations in parallel so the model can attend
+                  to different kinds of relationships at once.
+                </p>
+                <p class="mb-0">
+                  Because attention itself ignores word order,
+                  <strong>positional encodings</strong> are added to the input
+                  embeddings. Each encoder layer combines self-attention with a
+                  position-wise feed-forward network, wrapped in
+                  <strong>residual connections</strong> and
+                  <strong>layer normalization</strong>. The decoder adds
+                  <strong>masked self-attention</strong>, so it cannot peek at
+                  future tokens, and <strong>encoder-decoder attention</strong>
+                  to read from the input sentence. These building blocks
+                  underlie BERT, GPT, and Vision Transformers.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Session Format</h4>
+                <ul>
+                  <li><strong>Audience:</strong> MSc Computer Science, 2nd semester</li>
+                  <li><strong>Talk:</strong> 20 minutes</li>
+                  <li>
+                    <strong>Questions and concluding discussion:</strong> ~10
+                    minutes
+                  </li>
+                </ul>
+                <h5 class="fw-bold mt-4 mb-3">Assumed Background</h5>
+                <ul class="mb-0">
+                  <li>
+                    A completed <em>Machine Learning</em> course: linear
+                    algebra, softmax, cross-entropy, gradient descent
+                  </li>
+                  <li>
+                    Earlier lectures in this series:
+                    <a href="https://adam-dziedzic.com/backprop" target="_blank"
+                      >Backpropagation</a
+                    >
+                    and
+                    <a href="https://adam-dziedzic.com/lstms" target="_blank"
+                      >RNNs / LSTMs</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section id="overview" class="section-padding bg-light">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Lecture Overview</h2>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Plan of the Lecture (30 min)</h4>
+                <ol class="mb-4">
+                  <li>
+                    <strong>0–3 min</strong> Motivation: limits of RNNs and
+                    LSTMs (sequential computation, long-range dependencies);
+                    attention as the fix
+                  </li>
+                  <li>
+                    <strong>3–5 min</strong> The big picture: a stack of
+                    encoders and a stack of decoders for machine translation
+                  </li>
+                  <li>
+                    <strong>5–11 min</strong> Self-attention step by step:
+                    queries, keys, values, scores, scaling, softmax, weighted
+                    sum, and the matrix form
+                  </li>
+                  <li>
+                    <strong>11–14 min</strong> Multi-head attention
+                  </li>
+                  <li>
+                    <strong>14–17 min</strong> Positional encodings, residual
+                    connections, layer normalization, and the feed-forward
+                    sublayer
+                  </li>
+                  <li>
+                    <strong>17–20 min</strong> The decoder: masked
+                    self-attention, encoder-decoder attention, final linear +
+                    softmax layer, and training with cross-entropy
+                  </li>
+                  <li>
+                    <strong>20–30 min</strong> Questions and concluding
+                    discussion
+                  </li>
+                </ol>
+
+                <h5 class="fw-bold mb-3">Base Model Hyperparameters</h5>
+                <ul class="mb-0">
+                  <li>
+                    N = 6 encoder layers and 6 decoder layers
+                  </li>
+                  <li>
+                    d<sub>model</sub> = 512 (embedding and hidden size)
+                  </li>
+                  <li>
+                    h = 8 heads, d<sub>k</sub> = d<sub>v</sub> = 64 per head
+                  </li>
+                  <li>d<sub>ff</sub> = 2048 (feed-forward inner size)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Important Ideas</h4>
+                <ul>
+                  <li>
+                    Attention connects any two positions in one step, so the
+                    path length between tokens is constant instead of linear
+                  </li>
+                  <li>
+                    All positions are processed in parallel, which suits GPUs
+                  </li>
+                  <li>
+                    Self-attention builds context-dependent representations,
+                    e.g., linking "it" to "animal" in "The animal didn't cross
+                    the street because it was too tired"
+                  </li>
+                  <li>
+                    Scaling by √d<sub>k</sub> keeps dot products from saturating
+                    the softmax
+                  </li>
+                  <li>
+                    Attention is permutation-equivariant, so order must be
+                    injected via positional encodings
+                  </li>
+                  <li>
+                    The price: cost and memory grow quadratically with sequence
+                    length
+                  </li>
+                </ul>
+
+                <h5 class="fw-bold mt-4 mb-3">Key Equations</h5>
+                <div class="equation-box mb-2">
+                  Q = XW<sup>Q</sup>, K = XW<sup>K</sup>, V = XW<sup>V</sup>
+                  (projections)
+                </div>
+                <div class="equation-box mb-2">
+                  Attention(Q, K, V) = softmax(QK<sup>T</sup> /
+                  √d<sub>k</sub>) V
+                </div>
+                <div class="equation-box mb-2">
+                  MultiHead(Q, K, V) = Concat(head<sub>1</sub>, …,
+                  head<sub>h</sub>) W<sup>O</sup>
+                </div>
+                <div class="equation-box mb-2">
+                  PE(pos, 2i) = sin(pos / 10000<sup>2i/d<sub>model</sub></sup>),
+                  PE(pos, 2i+1) = cos(pos / 10000<sup>2i/d<sub>model</sub></sup>)
+                </div>
+                <div class="equation-box">
+                  output = LayerNorm(x + Sublayer(x)) (residual + layer norm)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Worked Examples -->
+    <section id="examples" class="section-padding">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Worked Examples from the Lecture</h2>
+          <p class="text-muted mb-0">
+            Try them on paper first, then compare with the solutions below.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">
+                  Example 1: Self-Attention for "Thinking Machines"
+                </h4>
+                <p>
+                  Two input tokens, <code>x<sub>1</sub></code> = "Thinking" and
+                  <code>x<sub>2</sub></code> = "Machines", with
+                  d<sub>k</sub> = 64. We compute the output for the first
+                  token.
+                </p>
+                <h6 class="fw-bold">1. Project to queries, keys, values</h6>
+                <div class="equation-box mb-3">
+                  q<sub>i</sub> = x<sub>i</sub>W<sup>Q</sup>, k<sub>i</sub> =
+                  x<sub>i</sub>W<sup>K</sup>, v<sub>i</sub> =
+                  x<sub>i</sub>W<sup>V</sup>
+                </div>
+                <h6 class="fw-bold">2. Score against every key</h6>
+                <div class="equation-box mb-3">
+                  q<sub>1</sub>·k<sub>1</sub> = 112 &nbsp;&nbsp;
+                  q<sub>1</sub>·k<sub>2</sub> = 96
+                </div>
+                <h6 class="fw-bold">3. Scale by √d<sub>k</sub> = 8</h6>
+                <div class="equation-box mb-3">112 / 8 = 14 &nbsp;&nbsp; 96 / 8 = 12</div>
+                <h6 class="fw-bold">4. Softmax</h6>
+                <div class="equation-box mb-3">
+                  softmax(14, 12) ≈ (0.88, 0.12)
+                </div>
+                <h6 class="fw-bold">5. Weighted sum of values</h6>
+                <div class="equation-box mb-3">
+                  z<sub>1</sub> = 0.88 v<sub>1</sub> + 0.12 v<sub>2</sub>
+                </div>
+                <p class="mb-0">
+                  "Thinking" mostly attends to itself, but still mixes in some
+                  information from "Machines". In practice all tokens are
+                  processed at once in matrix form.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Example 2: Shapes in Multi-Head Attention</h4>
+                <p>
+                  A sentence of n = 10 tokens passes through one multi-head
+                  attention layer of the base model.
+                </p>
+                <div class="equation-box mb-2">
+                  X: [10 × 512] (embeddings + positional encodings)
+                </div>
+                <div class="equation-box mb-2">
+                  per head: W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup>: [512 ×
+                  64] ⇒ Q, K, V: [10 × 64]
+                </div>
+                <div class="equation-box mb-2">
+                  QK<sup>T</sup>: [10 × 10] attention weights per head
+                </div>
+                <div class="equation-box mb-2">
+                  head output: [10 × 10] · [10 × 64] = [10 × 64]
+                </div>
+                <div class="equation-box mb-2">
+                  concat of 8 heads: [10 × 512], then W<sup>O</sup>: [512 ×
+                  512]
+                </div>
+                <div class="equation-box mb-3">
+                  output: [10 × 512], the same shape as the input
+                </div>
+                <p class="mb-0">
+                  Because each head works in a 64-dimensional subspace, 8 heads
+                  cost about the same as one full-width head. The output has
+                  the input's shape, which lets us stack layers and add
+                  residual connections. Note the n × n attention matrix: this
+                  is the source of the quadratic cost in sequence length.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">
+                  Scaled Dot-Product Attention in PyTorch
+                </h4>
+                <p>
+                  The whole attention mechanism fits in a few lines. The
+                  optional mask sets scores to −∞ before the softmax, which is
+                  how the decoder is prevented from attending to future
+                  positions.
+                </p>
+<pre class="equation-box mb-0"><code>import math
+import torch
+
+def attention(Q, K, V, mask=None):
+    # Q, K: [batch, n, d_k]   V: [batch, n, d_v]
+    d_k = Q.size(-1)
+    scores = Q @ K.transpose(-2, -1) / math.sqrt(d_k)   # [batch, n, n]
+    if mask is not None:
+        scores = scores.masked_fill(mask == 0, float("-inf"))
+    weights = scores.softmax(dim=-1)                     # each row sums to 1
+    return weights @ V, weights                          # [batch, n, d_v]
+
+# causal mask for the decoder: position i may only attend to positions &lt;= i
+n = 5
+causal_mask = torch.tril(torch.ones(n, n))</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions -->
+    <section id="questions" class="section-padding bg-light">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Questions and Concluding Discussion</h2>
+          <p class="text-muted mb-0">
+            About 10 minutes are reserved after the talk. Submit questions in
+            advance or bring them to the session.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Google Form</h4>
+                <p>
+                  If anything about self-attention, queries, keys, and values,
+                  multi-head attention, positional encodings, or the decoder is
+                  unclear, please submit your question before the session.
+                </p>
+                <!-- TODO: replace href="#" with the Google Form link for this lecture -->
+                <a
+                  href="#"
+                  target="_blank"
+                  class="btn btn-primary disabled"
+                  aria-disabled="true"
+                >
+                  Submit a Question (form coming soon)
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Suggested Questions</h4>
+                <ul class="mb-0">
+                  <li>
+                    Why do we need separate query, key, and value projections
+                    instead of using the embeddings directly?
+                  </li>
+                  <li>
+                    What exactly goes wrong without the √d<sub>k</sub> scaling?
+                  </li>
+                  <li>
+                    What do different attention heads learn in practice?
+                  </li>
+                  <li>
+                    Why sinusoidal positional encodings rather than simply
+                    adding the position index?
+                  </li>
+                  <li>
+                    Where do the keys and values come from in encoder-decoder
+                    attention?
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Discussion Prompts</h4>
+                <ul class="mb-0">
+                  <li>
+                    Transformers vs. LSTMs: what did we gain, and what did we
+                    give up?
+                  </li>
+                  <li>
+                    Attention costs O(n²) in sequence length. How would you
+                    handle a book-length input?
+                  </li>
+                  <li>
+                    BERT uses only the encoder, GPT only the decoder. Which
+                    tasks suit each?
+                  </li>
+                  <li>
+                    Vision Transformers treat image patches as tokens. What
+                    inductive biases of CNNs are lost?
+                  </li>
+                  <li>
+                    Do attention weights explain a model's prediction?
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blog -->
+    <section id="blog" class="section-padding">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Executive Summary: Understanding Transformers</h2>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body p-4">
+                <p>
+                  In the previous lecture we saw how RNNs and LSTMs carry a
+                  hidden state through a sequence. This works, but it has two
+                  costs. First, step t cannot be computed before step t − 1, so
+                  training cannot be parallelized across positions. Second,
+                  information about an early word must pass through every
+                  intermediate step to reach a late word, and it tends to fade
+                  along the way.
+                </p>
+                <p>
+                  The Transformer takes a different route. Instead of passing
+                  messages step by step, every token asks a question of every
+                  other token at once. Each token emits a query ("what am I
+                  looking for?"), a key ("what do I contain?"), and a value
+                  ("what will I share?"). The dot product of a query with each
+                  key, scaled by √d<sub>k</sub> and normalized with a softmax,
+                  tells the token how much of each value to take. When the model
+                  encodes "it" in "The animal didn't cross the street because it
+                  was too tired", attention lets "it" draw directly on "animal".
+                </p>
+                <p>
+                  One attention pattern is rarely enough, so the model uses
+                  several heads, each with its own projections, and concatenates
+                  their outputs. Since attention treats its input as a set, the
+                  model adds positional encodings to the embeddings so that word
+                  order is not lost. Each layer then applies a small feed-forward
+                  network to every position independently. Residual connections
+                  and layer normalization around each sublayer keep the deep
+                  stack trainable, the same way they do for deep CNNs.
+                </p>
+                <p class="mb-0">
+                  The decoder generates the output one token at a time. Its
+                  self-attention is masked so a position cannot look at future
+                  tokens, and an extra encoder-decoder attention layer takes its
+                  queries from the decoder and its keys and values from the
+                  encoder output. A final linear layer and softmax turn the
+                  decoder output into a probability distribution over the
+                  vocabulary, and the whole model is trained end-to-end with
+                  cross-entropy and backpropagation. Encoder-only variants (BERT),
+                  decoder-only variants (GPT), and Vision Transformers all reuse
+                  these same building blocks.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Key Takeaways</h4>
+                <ul>
+                  <li>
+                    Transformers replace recurrence with attention and process
+                    all tokens in parallel
+                  </li>
+                  <li>
+                    Attention = softmax(QK<sup>T</sup> / √d<sub>k</sub>) V
+                  </li>
+                  <li>
+                    Multiple heads attend to different relationships at once
+                  </li>
+                  <li>
+                    Positional encodings supply word order
+                  </li>
+                  <li>
+                    The decoder uses masking and encoder-decoder attention
+                  </li>
+                </ul>
+
+                <hr />
+
+                <h5 class="fw-bold">Best Mental Model</h5>
+                <p class="mb-0">
+                  Think of self-attention as a soft lookup table. Each token
+                  sends a query, compares it with the keys of all tokens, and
+                  retrieves a blend of their values, weighted by how well they
+                  match. Unlike a dictionary lookup, it returns a mix of all
+                  entries, and the whole lookup is differentiable.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="section-padding bg-light">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Student Quiz</h2>
+          <p class="text-muted mb-0">
+            Answer the questions below based on the lecture.
+          </p>
+        </div>
+
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <form id="quizForm">
+              <div class="quiz-item mb-4">
+                <h5>
+                  1. What is a main advantage of Transformers over RNNs and
+                  LSTMs during training?
+                </h5>
+                <div>
+                  <input type="radio" name="q1" value="a" /> They need no
+                  training data
+                </div>
+                <div>
+                  <input type="radio" name="q1" value="b" /> All positions of a
+                  sequence can be processed in parallel
+                </div>
+                <div>
+                  <input type="radio" name="q1" value="c" /> They have fewer
+                  parameters than any RNN
+                </div>
+                <div>
+                  <input type="radio" name="q1" value="d" /> They do not use
+                  backpropagation
+                </div>
+                <div class="feedback mt-2" id="f1"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  2. In self-attention, what determines how much token i attends
+                  to token j?
+                </h5>
+                <div>
+                  <input type="radio" name="q2" value="a" /> The distance
+                  between positions i and j
+                </div>
+                <div>
+                  <input type="radio" name="q2" value="b" /> The value vector
+                  of token i
+                </div>
+                <div>
+                  <input type="radio" name="q2" value="c" /> The softmax of the
+                  scaled dot product between query i and key j
+                </div>
+                <div>
+                  <input type="radio" name="q2" value="d" /> A fixed weight set
+                  before training
+                </div>
+                <div class="feedback mt-2" id="f2"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  3. Why are the attention scores divided by √d<sub>k</sub>?
+                </h5>
+                <div>
+                  <input type="radio" name="q3" value="a" /> To make the
+                  computation faster
+                </div>
+                <div>
+                  <input type="radio" name="q3" value="b" /> To keep large dot
+                  products from pushing the softmax into regions with tiny
+                  gradients
+                </div>
+                <div>
+                  <input type="radio" name="q3" value="c" /> To make the
+                  weights sum to one
+                </div>
+                <div>
+                  <input type="radio" name="q3" value="d" /> To encode the
+                  position of each token
+                </div>
+                <div class="feedback mt-2" id="f3"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  4. With scaled scores 14 and 12, what are the softmax
+                  attention weights (approximately)?
+                </h5>
+                <div><input type="radio" name="q4" value="a" /> 0.54 and 0.46</div>
+                <div><input type="radio" name="q4" value="b" /> 0.88 and 0.12</div>
+                <div><input type="radio" name="q4" value="c" /> 1.00 and 0.00</div>
+                <div><input type="radio" name="q4" value="d" /> 14 and 12</div>
+                <div class="feedback mt-2" id="f4"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>5. What is the purpose of multi-head attention?</h5>
+                <div>
+                  <input type="radio" name="q5" value="a" /> To let the model
+                  attend to different kinds of relationships in different
+                  representation subspaces
+                </div>
+                <div>
+                  <input type="radio" name="q5" value="b" /> To process several
+                  sentences at once
+                </div>
+                <div>
+                  <input type="radio" name="q5" value="c" /> To replace the
+                  feed-forward layers
+                </div>
+                <div>
+                  <input type="radio" name="q5" value="d" /> To reduce the
+                  vocabulary size
+                </div>
+                <div class="feedback mt-2" id="f5"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>6. Why does the Transformer need positional encodings?</h5>
+                <div>
+                  <input type="radio" name="q6" value="a" /> To normalize the
+                  embeddings
+                </div>
+                <div>
+                  <input type="radio" name="q6" value="b" /> Self-attention on
+                  its own does not take word order into account
+                </div>
+                <div>
+                  <input type="radio" name="q6" value="c" /> To reduce the
+                  number of parameters
+                </div>
+                <div>
+                  <input type="radio" name="q6" value="d" /> To mask future
+                  tokens
+                </div>
+                <div class="feedback mt-2" id="f6"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  7. Why is the decoder's self-attention masked?
+                </h5>
+                <div>
+                  <input type="radio" name="q7" value="a" /> To save memory
+                </div>
+                <div>
+                  <input type="radio" name="q7" value="b" /> So that a position
+                  cannot attend to future tokens it has not generated yet
+                </div>
+                <div>
+                  <input type="radio" name="q7" value="c" /> To ignore the
+                  encoder output
+                </div>
+                <div>
+                  <input type="radio" name="q7" value="d" /> To drop rare words
+                </div>
+                <div class="feedback mt-2" id="f7"></div>
+              </div>
+
+              <div class="quiz-item mb-4">
+                <h5>
+                  8. How does the cost of self-attention grow with sequence
+                  length n?
+                </h5>
+                <div><input type="radio" name="q8" value="a" /> Constant</div>
+                <div><input type="radio" name="q8" value="b" /> Logarithmically</div>
+                <div><input type="radio" name="q8" value="c" /> Linearly</div>
+                <div><input type="radio" name="q8" value="d" /> Quadratically</div>
+                <div class="feedback mt-2" id="f8"></div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  onclick="checkQuiz()"
+                >
+                  Check Answers
+                </button>
+                <button
+                  type="reset"
+                  class="btn btn-outline-secondary"
+                  onclick="resetQuiz()"
+                >
+                  Reset Quiz
+                </button>
+              </div>
+
+              <div id="quizResult" class="mt-4 fw-bold"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Additional Materials -->
+    <section id="materials" class="section-padding">
+      <div class="container">
+        <div class="section-header mb-4">
+          <h2 class="fw-bold">Additional Materials</h2>
+          <p class="text-muted mb-0">
+            Recommended resources and activities to provide the best learning
+            experience.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Transformer Cheat Sheet</h5>
+                <p class="mb-0">
+                  Create a one-page summary of the encoder and decoder blocks,
+                  the attention equation, and the shapes of Q, K, V, and the
+                  attention matrix.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Coding Notebook</h5>
+                <p class="mb-0">
+                  Implement multi-head self-attention from scratch in PyTorch
+                  and check it against
+                  <code>torch.nn.MultiheadAttention</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Attention Visualization</h5>
+                <p class="mb-0">
+                  Plot the attention weights of a pretrained model for a few
+                  sentences and try to interpret what individual heads attend
+                  to.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Glossary of Terms</h5>
+                <p class="mb-0">
+                  Write down definitions for query, key, value, attention head,
+                  positional encoding, causal mask, layer normalization, and
+                  encoder-decoder attention.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">Comparison Table</h5>
+                <p class="mb-0">
+                  Compare RNNs, LSTMs, and Transformers in terms of
+                  parallelism, path length between tokens, and cost per layer.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="fw-bold">In-Class Activity</h5>
+                <p class="mb-0">
+                  In small groups, compute self-attention by hand for a
+                  three-token sentence with 2-dimensional queries, keys, and
+                  values.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mt-4">
+          <div class="card-body p-4">
+            <h4 id="recommended-materials" class="fw-bold mb-3">
+              Recommended additional materials
+            </h4>
+
+            <ol class="list-group list-group-numbered list-group-flush mb-0">
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://arxiv.org/abs/1706.03762"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Attention Is All You Need
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Ashish Vaswani et al., <em>NeurIPS</em>, 2017. The original
+                    Transformer paper.
+                  </div>
+                </div>
+                <span class="badge bg-primary rounded-pill">Paper</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://arxiv.org/abs/1409.0473"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Neural Machine Translation by Jointly Learning to Align
+                      and Translate
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Dzmitry Bahdanau, Kyunghyun Cho &amp; Yoshua Bengio,
+                    <em>ICLR</em>, 2015. Introduced attention for RNN
+                    encoder-decoders.
+                  </div>
+                </div>
+                <span class="badge bg-primary rounded-pill">Paper</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://jalammar.github.io/illustrated-transformer/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      The Illustrated Transformer
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Jay Alammar, 2018. Step-by-step visual walkthrough of
+                    self-attention, multi-head attention, and the decoder.
+                  </div>
+                </div>
+                <span class="badge bg-success rounded-pill">Blog</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://nlp.seas.harvard.edu/annotated-transformer/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      The Annotated Transformer
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Harvard NLP. The original paper, annotated line by line with
+                    a working PyTorch implementation.
+                  </div>
+                </div>
+                <span class="badge bg-dark rounded-pill">Code</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/index.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Dive into Deep Learning: Attention Mechanisms and
+                      Transformers
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Aston Zhang, Zachary C. Lipton, Mu Li &amp; Alexander J.
+                    Smola. Textbook chapter with runnable code.
+                  </div>
+                </div>
+                <span class="badge bg-secondary rounded-pill">Book</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://www.youtube.com/watch?v=kCc8FmEb1nY"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Let's Build GPT: From Scratch, in Code, Spelled Out
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Andrej Karpathy, 2023. Builds a decoder-only Transformer
+                    step by step in PyTorch.
+                  </div>
+                </div>
+                <span class="badge bg-danger rounded-pill">Video</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://arxiv.org/abs/1810.04805"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      BERT: Pre-training of Deep Bidirectional Transformers for
+                      Language Understanding
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Jacob Devlin et al., <em>NAACL</em>, 2019. The encoder-only
+                    Transformer.
+                  </div>
+                </div>
+                <span class="badge bg-primary rounded-pill">Paper</span>
+              </li>
+
+              <li
+                class="list-group-item d-flex justify-content-between align-items-start px-0"
+              >
+                <div class="ms-2 me-auto">
+                  <div class="fw-semibold">
+                    <a
+                      href="https://arxiv.org/abs/2010.11929"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      An Image is Worth 16x16 Words: Transformers for Image
+                      Recognition at Scale
+                    </a>
+                  </div>
+                  <div class="small text-muted">
+                    Alexey Dosovitskiy et al., <em>ICLR</em>, 2021. The Vision
+                    Transformer (ViT).
+                  </div>
+                </div>
+                <span class="badge bg-primary rounded-pill">Paper</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4 footer-custom">
+      <div class="container text-center">
+        <p class="mb-0 fw-semibold">Basics of Transformers</p>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Quiz Script -->
+    <script>
+      const answers = {
+        q1: "b",
+        q2: "c",
+        q3: "b",
+        q4: "b",
+        q5: "a",
+        q6: "b",
+        q7: "b",
+        q8: "d",
+      };
+
+      const explanations = {
+        q1: "Without recurrence, there is no dependency on the previous time step, so all positions are computed in parallel.",
+        q2: "Token i's query is compared with every key; the scaled dot products are normalized with a softmax to give the attention weights.",
+        q3: "For large d_k, dot products grow large in magnitude and push the softmax into saturated regions with very small gradients. Dividing by √d_k counteracts this.",
+        q4: "softmax(14, 12) = (e², 1) / (e² + 1) ≈ (7.39, 1) / 8.39 ≈ (0.88, 0.12). Only the difference between the scores matters.",
+        q5: "Each head has its own projections, so different heads can focus on different relationships, e.g., syntax vs. coreference.",
+        q6: "Attention is permutation-equivariant: shuffling the input tokens just shuffles the outputs. Positional encodings inject order information.",
+        q7: "At generation time the future tokens do not exist yet, so during training the causal mask hides them to match that setting.",
+        q8: "Every token attends to every other token, giving an n × n attention matrix per head: O(n²) time and memory.",
+      };
+
+      const numQuestions = Object.keys(answers).length;
+
+      function checkQuiz() {
+        let score = 0;
+
+        for (let i = 1; i <= numQuestions; i++) {
+          const q = "q" + i;
+          const selected = document.querySelector(`input[name="${q}"]:checked`);
+          const feedback = document.getElementById("f" + i);
+
+          if (!selected) {
+            feedback.innerHTML = `<span class="text-danger fw-semibold">No answer selected.</span> ${explanations[q]}`;
+            continue;
+          }
+
+          if (selected.value === answers[q]) {
+            score++;
+            feedback.innerHTML = `<span class="text-success fw-semibold">Correct.</span> ${explanations[q]}`;
+          } else {
+            feedback.innerHTML = `<span class="text-danger fw-semibold">Incorrect.</span> ${explanations[q]}`;
+          }
+        }
+
+        const result = document.getElementById("quizResult");
+        result.innerHTML = `Your score: <span class="text-primary">${score}/${numQuestions}</span>`;
+
+        if (score === numQuestions) {
+          result.innerHTML += ` — Excellent!`;
+        } else if (score >= 6) {
+          result.innerHTML += ` — Very good. Review the feedback for the missed questions.`;
+        } else if (score >= 4) {
+          result.innerHTML += ` — Good start. Revisit the worked examples and the blog section.`;
+        } else {
+          result.innerHTML += ` — Please review the lecture sections carefully and try again.`;
+        }
+      }
+
+      function resetQuiz() {
+        document.getElementById("quizResult").innerHTML = "";
+        for (let i = 1; i <= numQuestions; i++) {
+          document.getElementById("f" + i).innerHTML = "";
+        }
+      }
+    </script>
+  </body>
+</html>
