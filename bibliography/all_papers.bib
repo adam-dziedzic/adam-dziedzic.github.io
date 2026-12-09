@@ -843,3 +843,49 @@ keywords={model auditing, API provider verification, equality testing, tool sele
     tldr={Privacy audits for preference-trained LLMs can miss leakage unless they preserve the full prompt, preferred response, dispreferred response, and preference relation.},
     keywords={membership inference attacks, large language models, privacy risks, preference-based LLMs, post-training},
 }
+
+@inproceedings{marek2027p4ms,
+    title={P4Ms: Privacy Measurements for Multistage and Multimodal Models},
+    author={Bartłomiej Marek and Antoni Kowalczuk and Om Thakkar and Adam Dziedzic and Franziska Boenisch},
+    year={2027},
+    booktitle={The Forty-First AAAI Conference on Artificial Intelligence (AAAI)},
+    url={https://adam-dziedzic.com/static/assets/papers/p4ms.pdf},
+    abstract={Large Multimodal Models (LMMs) are commonly trained in several distinct stages, integrating data from diverse modalities. While privacy risks are well studied for unimodal, pre-trained Large Language Models (LLMs), there is a lack of similar analyses for the complex multistage, multimodal training pipelines of modern LMMs. To bridge this gap, we introduce Privacy Measurements for Multistage and Multimodal Models (P4Ms), a benchmark dataset with synthetic PII spanning five training stages and three modalities. We adapt a state-of-the-art membership inference attack and propose a framework for measuring privacy risk across the training pipeline. With this framework, we perform the first empirical privacy audit across training stages and modalities on 158 LMMs trained with P4Ms. We find that privacy risks vary across these dimensions, with the final multimodal adaptation and vision contributing most to overall leakage. In the cross-modal setup, we find asymmetric leakage, with vision increasing leakage of speech data. We then measure whether LMMs can recall and expose PII from training data using greedy extraction. We extract up to 44.5% of PII, with the success increasing sharply once training crosses a threshold. To mitigate these risks, we evaluate both data-level and model-level defenses on the most vulnerable models. Off-the-shelf scrubbing tools show mixed results, and aggressive filtering can inadvertently increase leakage of unscrubbed PII, while model-level defenses provide only modest protection at varying utility costs.},
+    tldr={We introduce the P4Ms benchmark to analyze privacy leakage in large multimodal models, revealing that image data and the multimodal adaptation stage pose the highest risks and current defenses may be insufficient.},
+    keywords={evaluation, benchmark, privacy, multi-modal models},
+}
+
+@inproceedings{zhao2027radioactive,
+    title={Provenance Tracing for World Models: Was this Agent Trained in my World Model?},
+    author={Bihe Zhao and Xun Wang and Franziska Boenisch and Adam Dziedzic},
+    year={2027},
+    booktitle={The Forty-First AAAI Conference on Artificial Intelligence (AAAI)},
+    url={https://adam-dziedzic.com/static/assets/papers/radioactive-world-models.pdf},
+    abstract={World models (WMs) are deployed as a service, which provides third-party agent trainers with a simulated environment to train their own control policies. This poses a question to the world model owners: was this agent trained in my world model? A natural answer to the question is watermarking, where a detectable signal is embedded in an artifact the verifier holds or produces (a model, a dataset, its own policy). In the context of WMs, the challenge is that the owner holds only the environment and must trace the third-party agent trainer only by tracking the agentic behavior. We propose the first method for tracing an agent to the source world model it was trained in. The WM owner plants a signal in the imagination rollouts (simulations) served from a WM, so that a policy can learn to act well only when it absorbs a behavioral watermark. We detect if a given policy was trained in the WM only by querying the agent: the owner rolls the suspect policy in the frozen WM and analyzes the actions it emits to verify if it absorbed the behavioral watermark. We evaluate our provenance tracing method across five state-of-the-art world models and achieve high detection rates with low false positives. To our knowledge, this is the first provenance tracing mechanism for policies trained in served imagination.},
+    tldr={We propose a watermark for world models, which enables agents trained in it to carry the watermark as a provenance signal.},
+    keywords={agents, watermark, provenance},
+}
+
+@inproceedings{meintz2027dietpate,
+    title={DIET-PATE: PATE without Public In-Distribution Data for Centralized and Distributed Private Learning},
+    author={Michel Meintz and Adam Dziedzic and Franziska Boenisch},
+    year={2027},
+    booktitle={The Forty-First AAAI Conference on Artificial Intelligence (AAAI)},
+    url={https://adam-dziedzic.com/static/assets/papers/diet-pate.pdf},
+    abstract={PATE (Private Aggregation of Teacher Ensembles) is a canonical framework for differentially private learning, but it depends on unlabeled public data from the same distribution as the private training data. This requirement is often unrealistic in sensitive domains and limits the applicability of PATE in distributed collaborative learning. To solve the problem, we introduce the DIET-PATE framework that removes this assumption on public in-distribution data. Therefore, it jointly leverages (1) programmatically generated synthetic data to pretrain teachers and student without consuming privacy budget, and (2) data-free knowledge distillation to mitigate the covariate shift when transferring knowledge using out-of-distribution synthetic queries. Furthermore, we show that our approach seamlessly extends to CaPC (Confidential and Private Collaborative) learning, where only PATE can be used to provide privacy guarantees since teacher models are trained by different entities and exchange knowledge only via labels. Therefore, we propose DIET-CaPC, which replaces CaPC's encrypted private queries with non-private synthetic queries and trains a single shared student model from privately aggregated labels. This removes the main computational bottleneck of private inference in CaPC while preserving PATE-style differential privacy guarantees. Together, DIET-PATE and DIET-CaPC make PATE-based private learning practical without public in-distribution data.},
+    tldr={We present a distributed private learning approach that eliminates both PATE's requirement for in-distribution public data and CaPC's reliance on costly private inference, using programmatically generated data and data-free distillation.},
+    keywords={pate,capc,privacy,no public data, data-free distillation, generated data},
+}
+
+@inproceedings{lapacz2027dui,
+    title={Dataset Usage Inference without Shadow Models or Held-Out Data},
+    author={Wojciech Łapacz and Stanisław Pawlak and Jan Dubiński and Franziska Boenisch and Adam Dziedzic},
+    year={2027},
+    booktitle={The Forty-First AAAI Conference on Artificial Intelligence (AAAI)},
+    url={https://adam-dziedzic.com/static/assets/papers/dui.pdf},
+    abstract={How much of my data was used to train a model? Dataset Usage Inference (DUI) aims to answer this by estimating what fraction of a dataset contributed to a model's training. However, existing DUI methods rely on assumptions that rarely hold in practice: they require training expensive shadow models to imitate the target model, and they assume access to both known training samples and an in-distribution held-out set confirmed to be absent from training. These conditions make current approaches impractical for modern large models and real data ownership disputes. We introduce a practical DUI framework that removes these constraints. Our method requires neither shadow models nor real held-out data. Instead, it generates synthetic non-member samples, extracts diverse membership signals, and casts DUI as a mixture proportion estimation problem to estimate what share of the candidate dataset was used during training. Experiments on large image generative models show that our method reliably quantifies dataset usage, providing a practical tool for data owners to determine how much of their data was used to train a model.},
+    tldr={We present a practical dataset usage inference method for large-scale vision generative models that estimates what fraction of a candidate dataset was used for training without requiring shadow models or held-out data.},
+    keywords={dataset inference, vision, generative models},
+}
+
+
